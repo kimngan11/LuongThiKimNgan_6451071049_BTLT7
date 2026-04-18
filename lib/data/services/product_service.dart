@@ -3,13 +3,20 @@ import 'package:http/http.dart' as http;
 import '../models/product.dart';
 
 class ProductService {
-  Future<Product> fetchProduct(int id) async {// Hàm để lấy chi tiết sản phẩm theo ID
+  Map<String, String> get _headers => {
+    'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+    'Content-Type': 'application/json',
+  };
+
+  Future<Product> fetchProduct(int id) async {
     final response = await http.get(
-      Uri.parse('https://fakestoreapi.com/products/$id'),// Gọi API để lấy chi tiết sản phẩm
+      Uri.parse('https://fakestoreapi.com/products/$id'),
+      headers: _headers,
     );
 
     if (response.statusCode == 200) {
-      return Product.fromJson(jsonDecode(response.body));// Nếu thành công, trả về instance Product được tạo từ JSON
+      return Product.fromJson(jsonDecode(response.body));
     } else {
       throw Exception('Lỗi khi tải sản phẩm');
     }

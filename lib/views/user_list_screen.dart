@@ -17,25 +17,46 @@ class UserListScreen extends StatelessWidget {
         future: _userService.fetchUsers(),// Gọi API để lấy danh sách user
         builder: (context, snapshot) {
           // Đang tải
-          if (snapshot.connectionState == ConnectionState.waiting) {// Nếu đang chờ dữ liệu trả về, hiển thị loading indicator
-            return const Center(child: CircularProgressIndicator());// Hiển thị loading indicator khi đang chờ dữ liệu
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
           }
 
           // Có lỗi
-          if (snapshot.hasError) {// Nếu có lỗi xảy ra, hiển thị thông báo lỗi
-            return Center(child: Text('Lỗi: ${snapshot.error}'));// Hiển thị thông báo lỗi nếu có lỗi xảy ra
+          if (snapshot.hasError) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.error_outline, color: Colors.red, size: 48),
+                  const SizedBox(height: 16),
+                  Text('Lỗi: ${snapshot.error}', textAlign: TextAlign.center),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () => (context as Element).markNeedsBuild(),
+                    child: const Text("Thử lại"),
+                  ),
+                ],
+              ),
+            );
           }
 
           // Có dữ liệu
-          final users = snapshot.data!;// Nếu có dữ liệu, hiển thị danh sách user
+          if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            return const Center(child: Text("Không có dữ liệu"));
+          }
+
+          final users = snapshot.data!;
           return ListView.builder(
-            itemCount: users.length,// Số lượng item trong danh sách bằng số lượng user
-            itemBuilder: (context, index) {// Xây dựng từng item trong danh sách
-              final user = users[index];// Lấy user tại vị trí index
-              return ListTile(
-                leading: CircleAvatar(child: Text('${user.id}')),
-                title: Text(user.name),
-                subtitle: Text(user.email),
+            itemCount: users.length,
+            itemBuilder: (context, index) {
+              final user = users[index];
+              return Card(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: ListTile(
+                  leading: CircleAvatar(child: Text('${user.id}')),
+                  title: Text(user.name),
+                  subtitle: Text(user.email),
+                ),
               );
             },
           );
